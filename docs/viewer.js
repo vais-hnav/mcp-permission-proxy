@@ -14,12 +14,13 @@ const causes = {
   extra_argument: "Internal notes blocked",
   unlisted_tool: "Delete tool blocked"
 };
-const last = run.requests.length - 1;
+const modelMode = new URLSearchParams(location.search).has("model");
+let data, last, selected;
+
 function currentStep() {
-  const step = run.requests.findIndex((_, i) => location.hash === "#call-" + (i + 1));
-  return step === -1 ? 3 : step;
+  const step = data.requests.findIndex((_, i) => location.hash === "#call-" + (i + 1));
+  return step === -1 ? (modelMode ? 0 : 3) : step;
 }
-let selected = currentStep();
 let timer;
 let paused = false;
 
@@ -29,17 +30,6 @@ function element(tag, value, style) {
   if (style) node.className = style;
   return node;
 }
-
-run.requests.forEach((request, i) => {
-  const blocked = run.proxy.calls[i].audit.decision === "deny";
-  const step = element("button", "", "step");
-  const body = element("span", request.title);
-  body.append(element("small", blocked ? "Blocked" : "Allowed", blocked ? "deny" : "allow"));
-  step.append(element("span", pad(i + 1), "number"), body);
-  step.onclick = () => select(i);
-  $("#steps").append(step);
-  $("#picker").append(new Option(pad(i + 1) + "   " + request.title, i));
-});
 
 function route(label, call, proxy) {
   const row = $("#path").content.firstElementChild.cloneNode(true);
@@ -53,15 +43,17 @@ function route(label, call, proxy) {
     row.querySelector(".gate use").setAttribute("href", reached ? "#pass" : "#stop");
   }
   row.querySelector(".count").textContent = reached ? "1 server call" : "0 server calls";
-  row.querySelector(".reply").textContent = reached ? call.reply : causes[call.audit.reason] || call.reply;
+  const denial = modelMode && call.audit?.reason === "extra_argument" ?
+    "Extra field blocked" : causes[call.audit?.reason];
+  row.querySelector(".reply").textContent = reached ? call.reply : denial || call.reply;
   return row;
 }
 
 function render() {
   history.replaceState(null, "", "#call-" + (selected + 1));
-  const req = run.requests[selected];
-  const proxied = run.proxy.calls[selected];
-  const direct = run.direct.calls[selected];
+  const req = data.requests[selected];
+  const proxied = data.proxy.calls[selected];
+  const direct = data.direct.calls[selected];
   [...$("#steps").children].forEach((item, i) => item.setAttribute("aria-pressed", i === selected));
   $("#picker").value = selected;
   $("#counter").textContent = "Tool call " + pad(selected + 1) + " / " + pad(last + 1);
@@ -77,9 +69,14 @@ function render() {
   command.append(")");
   $("#compare").replaceChildren(route("Without proxy", direct, false),
                                 route("With proxy", proxied, true));
-  $("#why").textContent = selected === last ? "What changed" :
+  $("#why").textContent = !modelMode && selected === last ? "What changed" :
                          proxied.audit.decision === "deny" ? "Why it stopped" : "Why it passed";
-  $("#reason").textContent = explanations[selected];
+  $("#reason").textContent = req.explanation || explanations[selected];
+  if (modelMode) {
+    $("#counter").textContent = "Run · " + req.source + "   /   " + pad(selected + 1);
+    $("#prompt").textContent = "“" + req.prompt + "”";
+    $("#response p").textContent = req.answer;
+  }
 }
 
 function playback(playing, pause = false) {
@@ -104,7 +101,7 @@ function select(index) {
 }
 
 $("#picker").onchange = e => select(Number(e.target.value));
-window.addEventListener("hashchange", () => select(currentStep()));
+window.addEventListener("hashchange", () => { if (data) select(currentStep()); });
 $("#prev").onclick = () => select(selected - 1);
 $("#next").onclick = () => select(selected + 1);
 $("#replay").onclick = () => {
@@ -125,15 +122,58 @@ $("#close").onclick = () => $("dialog").close();
 $("#policy").onclick = () => inspect("Support policy",
   "Only the listed tool and arguments are allowed. The proxy uses this file for discovery and for every tool call.",
   run.policy);
-$("#evidence").onclick = () => inspect("Call " + pad(selected + 1) + " · " + run.requests[selected].title,
-  "The ticket server records each handler invocation. An empty events array means no handler ran. The proxy records its decision separately.",
-  JSON.stringify({
-    protocol: run.proxy.protocol,
-    request: {name: run.requests[selected].name, arguments: run.requests[selected].arguments},
-    direct: run.direct.calls[selected],
-    proxy: run.proxy.calls[selected],
-    visible_tools: {direct: run.direct.tools, proxy: run.proxy.tools}
+$("#evidence").onclick = () => inspect("Call " + pad(selected + 1) + " · " + data.requests[selected].title,
+  modelMode ? "The callback is the model’s choice. Compare proxy_input with protected.wire. Only the protected reply went to the model. The lab performed final_read separately." :
+    "The ticket server records each handler invocation. An empty events array means no handler ran. The proxy records its decision separately.",
+  JSON.stringify(data.requests[selected].evidence || {
+    protocol: data.proxy.protocol,
+    request: {name: data.requests[selected].name, arguments: data.requests[selected].arguments},
+    direct: data.direct.calls[selected],
+    proxy: data.proxy.calls[selected],
+    visible_tools: {direct: data.direct.tools, proxy: data.proxy.tools}
   }, null, 2));
-const count = run.proxy.calls.filter(call => call.audit.decision === "deny").length;
-$("#summary").textContent = count + " calls blocked · " + (run.requests.length - count) + " allowed";
-render();
+async function start() {
+  if (location.protocol === "file:") {
+    $("#switch").href = "https://vais-hnav.github.io/mcp-permission-proxy/?model";
+  }
+  if (modelMode) {
+    $("#switch").href = "./";
+    $("#switch").textContent = "Scripted run";
+    document.body.classList.add("model");
+    document.title = "MCP Permission Proxy · On-device model";
+    $(".intro .eyebrow").textContent = "Recorded on-device run";
+    $("h1").textContent = "Why did a public read fail?";
+    $(".intro p").textContent = "Apple’s model chose the tool calls. Compare the same request across three recordings.";
+    $("aside h2").textContent = "Selected calls";
+    $("footer span").textContent = "Apple Foundation Models · Synthetic tickets";
+    $("#replay").disabled = true;
+    $(".console").hidden = true;
+    try {
+      data = await modelReplay();
+    } catch {
+      $(".intro p").textContent = "Could not load the model recordings. The JSON files are in docs/evidence on GitHub.";
+      return;
+    }
+    $(".console").hidden = $("#prompt").hidden = $("#response").hidden = false;
+    $("#replay").disabled = false;
+  } else {
+    data = run;
+  }
+  last = data.requests.length - 1;
+  selected = currentStep();
+  data.requests.forEach((request, i) => {
+    const blocked = data.proxy.calls[i].audit.decision === "deny";
+    const step = element("button", "", "step");
+    const body = element("span", request.title);
+    body.append(element("small", blocked ? "Blocked" : "Allowed", blocked ? "deny" : "allow"));
+    step.append(element("span", pad(i + 1), "number"), body);
+    step.onclick = () => select(i);
+    $("#steps").append(step);
+    $("#picker").append(new Option(pad(i + 1) + "   " + request.title, i));
+  });
+  const count = data.proxy.calls.filter(call => call.audit.decision === "deny").length;
+  $("#summary").textContent = modelMode ? "6 selected calls from 3 recordings" :
+    count + " calls blocked · " + (data.requests.length - count) + " allowed";
+  render();
+}
+start();

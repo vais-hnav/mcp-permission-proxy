@@ -1,4 +1,5 @@
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 :root {
   --ink: #1b2038;
   --muted: #596278;
@@ -126,11 +127,18 @@ article h3 { padding: 16px 19px 0 }
 .count { font-size: 11px; letter-spacing: .04em; margin-bottom: 4px }
 .blocked .count { color: var(--red) }
 .permitted .count { color: var(--green) }
-.reply { font-size: 15px; font-weight: 540 }
+.reply { font-size: 15px; font-weight: 540; overflow-wrap: anywhere }
 .explanation { gap: 22px; margin-top: 22px; align-items: baseline }
 .explanation p,dialog p { font-size: 15px; margin-top: 5px }
 #evidence { flex: none; color: var(--violet) }
 #evidence:hover { text-decoration: underline }
+#switch { color: var(--violet) }
+#switch:hover { text-decoration: underline }
+#prompt { margin-top: 8px; color: var(--ink); font-size: 16px }
+#response { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border) }
+#response p { font-size: 15px; margin-top: 4px }
+.model .step { padding-block: 13px }
+.model .intro { margin-block: 32px 24px }
 footer { margin: 20px 0 40px; font-size: 13px; color: var(--muted) }
 #summary { font-weight: 600; color: #414b65 }
 dialog { width: min(630px,92%); max-height: 82dvh; border: 0; border-radius: 15px; padding: 22px; color: inherit }
@@ -157,9 +165,9 @@ pre { margin: 0; color: #f8f8ff; background: #1c2036; border-radius: 9px; font: 
 }
 @media (max-width: 650px) {
   .bar { height: 60px }
-  .brand { font-size: 15px; gap: 7px }
+  .brand { font-size: 14px; gap: 7px; max-width: 160px; line-height: 1.15 }
   .brand img { width: 27px; height: 27px }
-  nav { gap: 14px }
+  nav { gap: 12px; flex-shrink: 0 }
   nav button,nav a { font-size: 13px }
   nav svg { display: none }
   .intro { display: block; position: relative; margin: 22px 0 }
@@ -188,7 +196,9 @@ pre { margin: 0; color: #f8f8ff; background: #1c2036; border-radius: 9px; font: 
 }
 @media (max-width: 370px) {
   .brand { font-size: 13px }
+  .brand img { display: none }
   nav { gap: 8px }
+  nav button,nav a { font-size: 12px }
   .node span { width: 27px; height: 27px }
   .route { padding-inline: 3px }
   .line:after { display: none }

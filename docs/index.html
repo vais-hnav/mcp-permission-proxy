@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>MCP Permission Proxy · Attack replay</title>
@@ -10,6 +10,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script defer src="run.js"></script>
+  <script defer src="model-replay.js"></script>
   <script defer src="viewer.js"></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
     <div class="wrap bar">
       <div class="brand"><img src="icon.svg" width="33" height="33" alt="">MCP Permission Proxy</div>
       <nav>
+        <a id="switch" href="?model">Model run</a>
         <button id="policy"><svg><use href="#file"/></svg>Policy</button>
         <a href="https://github.com/vais-hnav/mcp-permission-proxy">GitHub<svg><use href="#external"/></svg></a>
       </nav>
@@ -46,7 +48,7 @@
       <button id="replay" class="primary"><svg><use href="#play"/></svg><span>Replay all</span></button>
     </div>
     <noscript>Enable JavaScript to view the recording, or read the walkthrough on GitHub.</noscript>
-    <section class="console" aria-label="Compare five tool calls">
+    <section class="console" aria-label="Compare tool calls">
       <aside>
         <h2>Call sequence</h2>
         <div id="steps"></div>
@@ -60,12 +62,14 @@
             <button title="Next call" aria-label="Next call" id="next"><svg><use href="#arrow"/></svg></button>
           </div>
         </div>
+        <p id="prompt" hidden></p>
         <div class="command"><svg><use href="#terminal"/></svg><code id="command"></code></div>
         <div id="compare" aria-live="polite" aria-atomic="true"></div>
         <div class="explanation">
           <div><h3 id="why"></h3><p id="reason"></p></div>
           <button id="evidence"><svg><use href="#trace"/></svg>View trace</button>
         </div>
+        <div id="response" hidden><h3>Model reply</h3><p></p></div>
       </div>
     </section>
     <footer>

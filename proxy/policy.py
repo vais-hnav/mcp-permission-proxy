@@ -75,6 +75,9 @@ class Grant(StrictModel):
 class Policy(StrictModel):
     tools: Annotated[dict[Name, Grant], Field(min_length=1)]
 
+    def catalog(self) -> list[Tool]:
+        return [grant.tool(name) for name, grant in sorted(self.tools.items())]
+
     @classmethod
     def load(cls, path: Path) -> Self:
         with path.open("rb") as stream:

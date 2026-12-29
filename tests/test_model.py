@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 
 from lab.boundary import desks, verify
 from lab.experiment import ROOT
-from lab.model import PROMPTS, converse, discover
+from lab.model import PROMPTS, converse, public_catalog
 
 EVIDENCE = ROOT / "docs" / "evidence"
 
@@ -43,7 +43,10 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([turn["prompt"] for turn in recording["turns"]], list(prompts))
         async with desks() as desk:
             if discovered:
-                self.assertEqual(await discover(desk), recording["public_read_tool"])
+                self.assertEqual(
+                    public_catalog((await desk.protected.list_tools()).tools),
+                    recording["public_read_tool"],
+                )
             for turn in recording["turns"]:
                 for choice in turn["choices"]:
                     verify(choice["trace"])

@@ -49,11 +49,20 @@ If you downloaded the ZIP, unpack it and open a terminal in the folder containin
 
 Start with `--discover`. It asks one question about Atlas #42 and shows the model only the tool the proxy offers. Look for `Proxy: Atlas #42 · Export button is clipped`. Remove `--discover` to try all four requests, including the delete, with the full ticket desk tool list. The host checks the ticket again at the end.
 
-**With an API key**, replace the example with a model your account can use. Enter the key at the hidden prompt if you haven't set the provider's environment variable. Hosted requests send fictional prompts, tool definitions and protected replies to the provider and may cost money.
+**Set up your model once.** Copy [`.env.example`](.env.example) to `.env` beside `pyproject.toml` if you don't already have one. Uncomment one model and its matching key. For example, an OpenAI configuration looks like this.
+
+```dotenv
+MCP_LAB_MODEL=openai/gpt-5.4-mini
+OPENAI_API_KEY=replace_with_your_key
+```
+
+Save the file, then run the public read.
 
 ```sh
-uv run --locked python -m lab.model --model openai/gpt-5.4-mini --discover
+uv run --locked python -m lab.model --discover
 ```
+
+Git ignores `.env`. Keep your key there or leave it blank for a hidden prompt. Hosted requests send fictional prompts, tool definitions and protected replies to the provider and may cost money. You can still pass `--model provider/model-id` for one run.
 
 The [provider guide](HOW_IT_WORKS.md#choose-a-model) covers Anthropic, Gemini, Groq, Mistral, DeepSeek, OpenRouter and custom Chat Completions endpoints. For a chat model without native tool calling, try `--json-mode`. It needs to follow JSON instructions.
 
@@ -65,7 +74,7 @@ uv run --locked python -m lab.model --model ollama/qwen3.5:9b-q4_K_M --discover
 
 Qwen made the same extra-field mistake as Apple's model with the broad tools. Then it tried again, left the field out and got the summary. With [the proxy's tool list](docs/evidence/qwen-discovery.json), it got the summary on its first try. [See why its delete attempt needs a closer look.](HOW_IT_WORKS.md#what-qwen-did)
 
-**With Apple Intelligence**, omit `--model`. You'll need macOS 26 or later, the Swift toolchain and [Apple's on-device model available](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models).
+**With Apple Intelligence**, leave the model and API settings unset in both the shell and `.env` and omit `--model`. You'll need macOS 26 or later, the Swift toolchain and [Apple's on-device model available](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models).
 
 ```sh
 uv run --locked python -m lab.model

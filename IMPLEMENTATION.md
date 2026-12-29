@@ -85,3 +85,9 @@ The Apple route still works without a model flag. The [provider guide](HOW_IT_WO
 In the [Qwen run](docs/evidence/qwen.json), the model tried a public read twice. It dropped the extra field after the first denial. With [the discovered schema](docs/evidence/qwen-discovery.json) it got the summary on its first attempt. Its delete targeted a project called `atlas practice`, so both desks still had the original Atlas ticket. The scripted run remains the test of a successful direct deletion.
 
 The local HTTP check rejected a missing key with 401. Native calls and the JSON public read worked with a temporary key. Hosted providers were tested with simulated responses. [The replay tests](https://github.com/vais-hnav/mcp-permission-proxy/commit/52d6510bf3dbb81bdccd5c9a7a0dc2e04309004a) compare all six recorded Qwen choices and both final reads with fresh MCP runs. All 41 tests passed, along with lint, formatting and the five scripted calls.
+
+## 14. Save the model settings between runs
+
+[The model client](https://github.com/vais-hnav/mcp-permission-proxy/commit/75e093d9616fcf73e521f07c1c000d8537f7dac8) reads a private `.env` beside `pyproject.toml`. Only [the example](.env.example) goes into Git. Switching models on the command line leaves the saved settings alone.
+
+All 44 tests passed. The new checks cover key precedence, keeping file values out of the process environment, changing a custom endpoint and rejecting a typo in the JSON mode setting before a request starts.

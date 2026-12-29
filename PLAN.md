@@ -43,7 +43,7 @@ The original five requests stay fixed so a reader can always reproduce the delet
 
 1. Give the model the broad ticket tools. Save each choice once and send it to both desks. Return only the protected reply to the model.
 2. Repeat the same public question with the tool list from the proxy. Keep the ticket, policy and permission checks unchanged.
-3. Let readers bring a model through a supported API. Keep credentials separate from the ticket processes and make every published example replayable without a key.
+3. Let readers bring a model through a supported API. Let readers save the model and its key in a private project `.env` file. Keep credentials separate from the ticket processes and make every published example replayable without a key.
 
 Count a denial only when the proxy actually received a call. Check the wire messages and handler events, then read the ticket independently. If a model targets the wrong project, the direct desk may have had nothing to delete. Report that outcome separately from a prevented deletion.
 

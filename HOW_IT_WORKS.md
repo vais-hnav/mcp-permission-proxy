@@ -121,7 +121,7 @@ The [independent check](lab/boundary.py) spells out the public Atlas rule withou
 
 ### Repeat the Apple experiment
 
-With macOS 26 or later, a compatible Swift toolchain and Apple Intelligence ready, save fresh results to new files. The original comparison used macOS 26.7.3. The broad command uses the revised field description. [The original version](https://github.com/vais-hnav/mcp-permission-proxy/blob/013280255e25c969725b46a05830a4bfdce6f530/lab/TicketAgent.swift) is preserved in Git.
+With macOS 26 or later, a compatible Swift toolchain and Apple Intelligence ready, leave the model settings unset in the shell and `.env` to save fresh Apple results. The original comparison used macOS 26.7.3. The broad command uses the revised field description. [The original version](https://github.com/vais-hnav/mcp-permission-proxy/blob/013280255e25c969725b46a05830a4bfdce6f530/lab/TicketAgent.swift) is preserved in Git.
 
 ```sh
 uv run --locked python -m lab.model --save broad.json
@@ -158,6 +158,22 @@ uv run --locked python -m lab.model --model anthropic/MODEL_ID --discover
 | `ollama/MODEL_ID` | None required | [Local Ollama](https://docs.ollama.com/api/openai-compatibility) on port 11434 |
 | `MODEL_ID --base-url URL` | `MCP_LAB_API_KEY` | Custom Chat Completions |
 
+### Save settings in .env
+
+Copy [the template](.env.example) to `.env` in the project root. Only the model client reads this file. It uses literal values without expanding variable references, searching parent directories or exporting settings to child processes. The scripted demo needs no configuration.
+
+Set `MCP_LAB_MODEL` to an entry from the first column and use the matching key variable. Run `uv run --locked python -m lab.model --discover`. For a custom server, keep all three lines together.
+
+```dotenv
+MCP_LAB_MODEL=team/ticket-model
+MCP_LAB_BASE_URL=https://example.com/v1
+MCP_LAB_API_KEY=replace_with_your_key
+```
+
+- The command line takes priority, followed by the shell and then the file. The base URL comes from the same place as the model unless you pass `--base-url`. When overriding a custom model, supply the URL again.
+- A custom key in the file applies only to its exact base URL. A URL selected from the file can use a shell key only if the shell specifies the same URL. Review the destination before using a template from someone else.
+- Set `MCP_LAB_JSON_MODE=true` to use JSON instructions by default. Override it with `--no-json-mode` for a native run. The default is `false`.
+
 ### Use a different endpoint
 
 For a compatible server, pass the base URL up to the API version. The client adds `/chat/completions` and sends the entire model ID, including any slashes. For instance, if your local server exposes the model as `team/ticket-model`, use this command.
@@ -171,7 +187,7 @@ The server must accept non-streaming chat requests with a system message. For ho
 
 ### Keep keys out of the recording
 
-[The client](lab/providers.py) checks the selected environment variable, then prompts without echoing if a remote key is missing. In automation, pipe one line from your secret manager with `--api-key-stdin`. This takes precedence over the environment. Loopback skips the prompt. A custom base URL uses only the dedicated custom variable or a key you supply directly. Unset `MCP_LAB_API_KEY` when switching between custom servers.
+[The client](lab/providers.py) checks the selected shell variable and project file, then prompts without echoing if a remote key is missing. In automation, pipe one line from your secret manager with `--api-key-stdin`. This takes precedence over the environment. Loopback skips the prompt. A custom base URL uses only the dedicated custom variable or a key you supply directly. Unset `MCP_LAB_API_KEY` when switching between custom servers.
 
 The client sends the key in an HTTP header. It discards provider error bodies and checks successful responses for a literal key echo. Recordings omit headers and the base URL. They do include model answers, tool arguments and both desks' replies. Review them before sharing. Git ignores `*.local.json`, and `--save` refuses to overwrite an existing file.
 

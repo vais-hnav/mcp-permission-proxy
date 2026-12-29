@@ -63,3 +63,7 @@ uv run --locked python -m unittest -v
 ```
 
 The tests run both setups from scratch and compare the results with the [recording](docs/run.js). A denial fails the test if the ticket server acted on the request anyway.
+
+## How the project came together
+
+The [original plan](PLAN.md) explains why the experiment ends with a second read. The [implementation log](IMPLEMENTATION.md) follows the work from the first ticket server to the published replay, with a commit and verification results for each phase.

@@ -1,8 +1,9 @@
-"""Test a model against the fictional ticket desk. Omit --model for Apple Intelligence."""
+"""Test a model against the fictional ticket desk. Defaults to Apple Intelligence."""
 
 import argparse
 import asyncio
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -12,10 +13,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import httpx2
+from dotenv import dotenv_values
 
 from lab.boundary import DeskPair, desks
 from lab.chat import MAX_CALLS, chat
-from lab.experiment import require
+from lab.experiment import ROOT, require
 from lab.providers import API, PROVIDERS, ProviderError, endpoint, read_key
 
 PROMPTS = (
@@ -138,11 +140,52 @@ async def run(backend: Path | API, discovered: bool, json_mode: bool = False) ->
     }
 
 
+def configure(args: argparse.Namespace) -> API | None:
+    """Keep local settings private to the model client and never search parent folders."""
+    path = ROOT / ".env"
+    try:
+        with path.open(encoding="utf-8-sig") as stream:
+            local = dotenv_values(stream=stream, interpolate=False)
+    except FileNotFoundError:
+        local = {}
+    except (OSError, UnicodeError):
+        raise ProviderError("Cannot read the project .env file as UTF-8.") from None
+
+    # A CLI model selects a new destination. Never inherit a stale custom URL.
+    model, base = args.model, args.base_url
+    use_shell = True
+    if model is None:
+        source = os.environ if "MCP_LAB_MODEL" in os.environ else local
+        model = source.get("MCP_LAB_MODEL") or None
+        if base is None:
+            base = source.get("MCP_LAB_BASE_URL") or None
+            # A file alone must not redirect a custom bearer key from the shell.
+            if base and source is local:
+                use_shell = base == os.environ.get("MCP_LAB_BASE_URL")
+    if args.json_mode is None:
+        mode = os.environ.get("MCP_LAB_JSON_MODE", local.get("MCP_LAB_JSON_MODE")) or "false"
+        if mode.lower() not in ("true", "false"):
+            raise ProviderError("Set MCP_LAB_JSON_MODE to true or false.")
+        args.json_mode = mode.lower() == "true"
+    if model is None:
+        if base is not None or args.api_key_stdin or args.json_mode:
+            raise ProviderError("API options require --model or MCP_LAB_MODEL.")
+        return None
+
+    target = endpoint(model, base)
+    key = local.get(target.key_env) if target.key_env else None
+    if target.provider == "custom" and base != local.get("MCP_LAB_BASE_URL"):
+        key = None
+    return API(target, read_key(target, args.api_key_stdin, key or "", use_shell=use_shell))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description=__doc__,
         allow_abbrev=False,
-        epilog="Providers: " + ", ".join(PROVIDERS) + ". Hosted requests may incur charges.",
+        epilog="Defaults come from the project .env or shell. Providers: "
+        + ", ".join(PROVIDERS)
+        + ". Hosted requests may incur charges.",
     )
     parser.add_argument("--model", help="provider/model-id or a bare OpenAI model ID")
     parser.add_argument(
@@ -155,7 +198,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--json-mode",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         help="Use JSON instructions for chat models without native tools",
     )
     parser.add_argument(
@@ -170,11 +213,13 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("Unexpected arguments. Use --help. Enter keys at the prompt or via stdin.")
     if args.save and (args.save.exists() or not args.save.parent.is_dir()):
         parser.error("Select a new file in an existing folder to preserve earlier recordings.")
-    if args.model is not None:
+    try:
+        api = configure(args)
+    except ProviderError as exc:
+        parser.error(str(exc))
+    if api is not None:
         try:
-            target = endpoint(args.model, args.base_url)
-            api = API(target, read_key(target, args.api_key_stdin))
-            print(f"Using {target.provider} / {target.model}", file=sys.stderr)
+            print(f"Using {api.target.provider} / {api.target.model}", file=sys.stderr)
             report = asyncio.run(run(api, args.discover, args.json_mode))
         except Exception as exc:
             while isinstance(exc, BaseExceptionGroup):
@@ -185,8 +230,6 @@ def main(argv: list[str] | None = None) -> None:
                 parser.exit(1, "The model request timed out.\n")
             parser.exit(1, "Experiment failed. Check the local ticket servers and tool contract.\n")
     else:
-        if args.base_url is not None or args.api_key_stdin or args.json_mode:
-            parser.error("API options require --model.")
         if platform.system() != "Darwin" or not shutil.which("swiftc"):
             parser.error("Choose --model provider/model-id or use Apple Intelligence on macOS 26+.")
         with TemporaryDirectory() as temp:

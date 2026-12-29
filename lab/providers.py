@@ -76,13 +76,15 @@ def endpoint(model: str, base_url: str | None) -> Endpoint:
     return Endpoint(provider, model, base, env)
 
 
-def read_key(target: Endpoint, stdin: bool) -> str:
+def read_key(target: Endpoint, stdin: bool, file_key: str = "", *, use_shell: bool = True) -> str:
     if stdin:
         if sys.stdin.isatty():
             raise ProviderError("Pipe a key to --api-key-stdin or omit it for the hidden prompt.")
         key = sys.stdin.readline().rstrip("\r\n")
     else:
-        key = os.environ.get(target.key_env, "") if target.key_env else ""
+        key = file_key
+        if use_shell and target.key_env:
+            key = os.environ.get(target.key_env, key)
         if not key and httpx2.URL(target.base).host in LOOPBACK:
             return ""
         if not key:

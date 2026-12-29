@@ -3,7 +3,12 @@ name = "mcp-permission-proxy"
 version = "0.1.0"
 description = "A deny-by-default stdio MCP proxy and a synthetic ticket agent lab"
 requires-python = ">=3.11"
-dependencies = ["httpx2>=2.10,<3", "mcp==2.4.1", "pydantic>=2.12,<3"]
+dependencies = [
+    "httpx2>=2.10,<3",
+    "mcp==2.4.1",
+    "pydantic>=2.12,<3",
+    "python-dotenv>=1.2,<2",
+]
 
 [dependency-groups]
 dev = ["ruff==0.17.8"]

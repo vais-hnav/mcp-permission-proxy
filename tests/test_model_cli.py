@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -26,6 +27,73 @@ def recorded_messages(report):
 
 
 class ModelCliTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.env = Path(folder) / ".env"
+        self.enterContext(patch("lab.model.ROOT", self.env.parent))
+        self.enterContext(patch.dict(os.environ, {}))
+        for name in (
+            "MCP_LAB_MODEL",
+            "MCP_LAB_BASE_URL",
+            "MCP_LAB_JSON_MODE",
+            "OPENAI_API_KEY",
+            "MCP_LAB_API_KEY",
+        ):
+            os.environ.pop(name, None)
+
+    def configured(self, *args):
+        with patch("lab.model.run") as run, redirect_stderr(io.StringIO()) as stderr:
+            main(["--discover", *args])
+        api, discovered, mode = run.call_args.args
+        self.assertTrue(discovered)
+        if api.key:
+            self.assertNotIn(api.key, stderr.getvalue())
+        return api, mode
+
+    def test_file_settings_stay_local_to_the_client(self):
+        self.env.write_text(
+            "MCP_LAB_MODEL=openai/test\nOPENAI_API_KEY='test-#literal'\nMCP_LAB_JSON_MODE=true\n",
+            encoding="utf-8",
+        )
+        api, mode = self.configured()
+        self.assertEqual(api.target.model, "test")
+        self.assertEqual(api.key, "test-#literal")
+        self.assertTrue(mode)
+        self.assertNotIn("OPENAI_API_KEY", os.environ)
+        os.environ["OPENAI_API_KEY"] = "shell-token"
+        api, mode = self.configured("--no-json-mode")
+        self.assertFalse(mode)
+        self.assertEqual(api.key, "shell-token")
+        with patch("sys.stdin", io.StringIO("pipe-token\n")):
+            self.assertEqual(self.configured("--api-key-stdin")[0].key, "pipe-token")
+
+    def test_custom_key_cannot_follow_a_changed_destination(self):
+        self.env.write_text(
+            "MCP_LAB_MODEL=team/test\nMCP_LAB_BASE_URL=https://example.test/v1\n"
+            "MCP_LAB_API_KEY=local-token\n",
+            encoding="utf-8",
+        )
+        api, _ = self.configured()
+        self.assertEqual(api.key, "local-token")
+        self.assertEqual(api.target.model, "team/test")
+        with patch.dict(os.environ, {"MCP_LAB_API_KEY": "unrelated-key"}):
+            self.assertEqual(self.configured()[0].key, "local-token")
+        changed, _ = self.configured("--base-url", "http://localhost:9000/v1")
+        self.assertEqual(changed.key, "")
+        os.environ["MCP_LAB_MODEL"] = "ollama/local"
+        self.assertEqual(self.configured()[0].target.provider, "ollama")
+        self.assertEqual(self.configured("--model", "ollama/other")[0].target.model, "other")
+
+    def test_invalid_mode_fails_before_network_access(self):
+        self.env.write_text("MCP_LAB_MODEL=ollama/test\nMCP_LAB_JSON_MODE=typo", encoding="utf-8")
+        with (
+            redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit),
+            patch("lab.model.run") as run,
+        ):
+            main([])
+        run.assert_not_called()
+
     def replay(self, filename, *options):
         expected = json.loads((ROOT / "docs" / "evidence" / filename).read_text(encoding="utf-8"))
         base = "https://example.test/v1"

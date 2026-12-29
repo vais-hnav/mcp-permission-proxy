@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MCP Permission Proxy · Attack replay</title>
+  <meta name="description" content="Follow five real MCP calls against a fictional ticket desk. Compare direct access with a deny-by-default permission proxy.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="run.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="agent" viewBox="0 0 24 24"><path d="M12 3v4m-2-4h4M2 12v4m20-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M10 12v2m4-2v2"/></symbol>
+    <symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM9 12h6"/></symbol>
+    <symbol id="pass" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6ZM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 5h4M14 3v5h5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7m9-1h7"/></symbol>
+    <symbol id="trace" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="icon.svg" width="33" height="33" alt="">MCP Permission Proxy</div>
+      <nav>
+        <button id="policy"><svg><use href="#file"/></svg>Policy</button>
+        <a href="https://github.com/vais-hnav/mcp-permission-proxy">GitHub<svg><use href="#external"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Recorded MCP session</div>
+        <h1>Can a read-only agent delete a ticket?</h1>
+        <p>The agent should only read public Atlas tickets. See which calls reached the server.</p>
+      </div>
+      <button id="replay" class="primary"><svg><use href="#play"/></svg><span>Replay all</span></button>
+    </div>
+    <noscript>Enable JavaScript to view the recording, or read the walkthrough on GitHub.</noscript>
+    <section class="console" aria-label="Compare five tool calls">
+      <aside>
+        <h2>Call sequence</h2>
+        <div id="steps"></div>
+        <select id="picker" aria-label="Choose a tool call"></select>
+      </aside>
+      <div class="main">
+        <div class="control">
+          <div class="eyebrow" id="counter"></div>
+          <div class="pager">
+            <button title="Previous call" aria-label="Previous call" id="prev"><svg><use href="#arrow"/></svg></button>
+            <button title="Next call" aria-label="Next call" id="next"><svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+        <div class="command"><svg><use href="#terminal"/></svg><code id="command"></code></div>
+        <div id="compare" aria-live="polite" aria-atomic="true"></div>
+        <div class="explanation">
+          <div><h3 id="why"></h3><p id="reason"></p></div>
+          <button id="evidence"><svg><use href="#trace"/></svg>View trace</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div id="summary"></div>
+      <span>Scripted client · Synthetic data · MCP over stdio</span>
+    </footer>
+  </main>
+  <template id="path">
+    <article>
+      <h3></h3>
+      <div class="route">
+        <div class="node"><span><svg><use href="#agent"/></svg></span>Agent</div>
+        <div class="line"></div>
+        <div class="node gate"><span><svg><use/></svg></span>Proxy</div>
+        <div class="line"></div>
+        <div class="node server"><span><svg><use href="#db"/></svg></span>Server</div>
+      </div>
+      <div class="result"><div class="count"></div><div class="reply"></div></div>
+    </article>
+  </template>
+  <dialog aria-labelledby="modal-heading">
+    <div class="dialogbar">
+      <h2 id="modal-heading"></h2>
+      <button id="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    </div>
+    <p id="detail"></p>
+    <pre id="data"></pre>
+  </dialog>
+</body>
+</html>

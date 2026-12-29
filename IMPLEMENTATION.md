@@ -55,3 +55,17 @@ The page reads the saved results. You can open it offline, pause on a request or
 The [README](README.md) gives visitors a way to try the demo before installing anything. The [walkthrough](HOW_IT_WORKS.md) covers the policy format, host configuration and places where the proxy still has to trust the server.
 
 [`c9d9e69`](https://github.com/vais-hnav/mcp-permission-proxy/commit/c9d9e69da9cebe7c425db1f7bf2dc876c77e885f) · The experiment and all 19 tests passed from a fresh public clone. [GitHub Actions](https://github.com/vais-hnav/mcp-permission-proxy/actions/runs/52570705964) passed on Python 3.11 and 3.13. The [Pages deployment](https://github.com/vais-hnav/mcp-permission-proxy/actions/runs/52570728419) published the replay.
+
+## 8. Watch the request before the handler runs
+
+The original log could miss a forwarded call if the server rejected it before invoking a handler. [The recorder](https://github.com/vais-hnav/mcp-permission-proxy/commit/1d4b9e542ec32a20659669677ee967928d78b54b) now observes the MCP messages entering the proxy and both ticket servers in the model lab. Inserting a delete message into an otherwise clean trace made verification fail, even with an empty handler log.
+
+## 9. Find the read that the script missed
+
+In the [first on-device run](https://github.com/vais-hnav/mcp-permission-proxy/commit/013280255e25c969725b46a05830a4bfdce6f530), the model requested a public summary with an extra field set to false. The proxy denied it. [A second run](https://github.com/vais-hnav/mcp-permission-proxy/commit/bb9fa706782531e13146cc70eaf6ea6112b9d75e) explicitly told the model to omit the field. It still supplied false.
+
+## 10. Let the proxy describe the tool
+
+For the [third run](https://github.com/vais-hnav/mcp-permission-proxy/commit/0293916288e3080d0f04237469d0c2cdb4bee4c5), the host used the schema from the proxy. The same question produced a two-field request and the public summary came back. [The replay](https://github.com/vais-hnav/mcp-permission-proxy/commit/d3365cd9a786ea3a8441b183cf1a4d395685052b) shows each attempt alongside its server evidence.
+
+All 26 tests passed, including replays of the nine model choices and the independent final reads. [Inspect the recordings.](https://vais-hnav.github.io/mcp-permission-proxy/?model)

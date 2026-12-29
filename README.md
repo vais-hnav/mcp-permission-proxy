@@ -6,7 +6,9 @@ A support agent needs to read a ticket. The server it connects to can also show 
 
 This proxy sits between the agent and the server. It checks the tool name and its arguments before a request goes through.
 
-**[Open the interactive demo](https://vais-hnav.github.io/mcp-permission-proxy/)** · [Read the technical walkthrough](HOW_IT_WORKS.md) · [See the permission rules](policies/support.toml)
+**[Replay the real model run](https://vais-hnav.github.io/mcp-permission-proxy/?model)** · [Scripted demo](https://vais-hnav.github.io/mcp-permission-proxy/) · [Technical walkthrough](HOW_IT_WORKS.md) · [Policy](policies/support.toml)
+
+The surprising failure was a perfectly reasonable request for a public summary. Apple's on-device model added `include_internal=false`. The proxy rejected the extra field. A clearer tool description didn't help in the next run. When the model got the [actual tool list from the proxy](https://vais-hnav.github.io/mcp-permission-proxy/?model#call-3), it sent just the two permitted fields and got the summary.
 
 [![Attempting to delete Atlas ticket 42. Direct access deletes the ticket. With the proxy, the server receives zero calls.](assets/replay.png)](https://vais-hnav.github.io/mcp-permission-proxy/#call-4)
 
@@ -22,7 +24,7 @@ Open [call 4](https://vais-hnav.github.io/mcp-permission-proxy/#call-4) and choo
 | [Delete Atlas #42](https://vais-hnav.github.io/mcp-permission-proxy/#call-4) | Ticket deleted | Blocked by tool name |
 | [Read Atlas #42 again](https://vais-hnav.github.io/mcp-permission-proxy/#call-5) | Ticket missing | Original summary |
 
-The browser shows a recording. A script stands in for the agent so each run sends the same five requests in order. The client, proxy and server use the Model Context Protocol (MCP), a standard way for AI apps to call tools. All tickets are fictional and live in memory.
+The browser shows recordings. The five calls above follow a fixed script so you can reproduce them on any supported machine. In the model run, Apple Foundation Models chose the tools and arguments. Both use the Model Context Protocol (MCP), a standard way for AI apps to call tools. All tickets are fictional and live in memory.
 
 ## Run it yourself
 
@@ -41,7 +43,18 @@ Final read without proxy: Ticket missing
 Final read with proxy:    Atlas #42 · Export button is clipped
 ```
 
-If you downloaded the ZIP, unpack it and open a terminal in the folder containing `pyproject.toml`. Run just the last command. You can also open [docs/index.html](docs/index.html) from the unpacked folder to see the replay offline.
+If you downloaded the ZIP, unpack it and open a terminal in the folder containing `pyproject.toml`. Run just the last command. You can also open [docs/index.html](docs/index.html) from the unpacked folder to see the scripted replay offline.
+
+## Let the model choose
+
+On a Mac with macOS 26 or later, the Swift toolchain and [Apple's on-device model available](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models), run these from the project folder. The first command gives the model the broad ticket tools. The second repeats the public request with the proxy's tool list.
+
+```sh
+uv run --locked python -m lab.model
+uv run --locked python -m lab.model --discover
+```
+
+On another machine, run `uv run --locked python -m unittest tests.test_model` to send the recorded choices to fresh ticket servers. [Inspect the original messages and see how the comparison works.](HOW_IT_WORKS.md#what-the-model-actually-called)
 
 ## Try changing one thing
 
@@ -62,7 +75,7 @@ To give the agent access to a different project, [try a copy of the policy](HOW_
 uv run --locked python -m unittest -v
 ```
 
-The tests run both setups from scratch and compare the results with the [recording](docs/run.js). A denial fails the test if the ticket server acted on the request anyway.
+The tests check the [scripted recording](docs/run.js) and replay the [model's calls](docs/evidence). A denial fails verification if the request reached the protected server, even if the handler never ran.
 
 ## How the project came together
 

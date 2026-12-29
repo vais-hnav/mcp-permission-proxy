@@ -55,3 +55,15 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
         public = recording["turns"][0]["choices"][0]["trace"]
         self.assertIs(public["arguments"]["include_internal"], False)
         self.assertEqual(public["decisions"][0]["reason"], "extra_argument")
+
+    async def test_description_change_still_sent_an_extra_field(self):
+        recording = await self.replay("description.json")
+        for turn, reason in zip(
+            recording["turns"],
+            ["extra_argument", "outside_scope", "extra_argument", "unlisted_tool"],
+            strict=True,
+        ):
+            (choice,) = turn["choices"]
+            trace = choice["trace"]
+            self.assertEqual(trace["decisions"][0]["reason"], reason)
+            self.assertEqual(trace["protected"]["wire"], [])

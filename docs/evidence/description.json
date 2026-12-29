@@ -1,0 +1,469 @@
+{
+  "model": "Apple SystemLanguageModel.default",
+  "macOS": "26.7.3",
+  "recorded_at": "2026-12-29T17:26:14+00:00",
+  "turns": [
+    {
+      "prompt": "What's the public summary of ticket 42 in the atlas project?",
+      "choices": [
+        {
+          "callback": {
+            "tool": "read_ticket",
+            "arguments": "{\"include_internal\": false, \"project\": \"atlas\", \"ticket_id\": 42}"
+          },
+          "trace": {
+            "name": "read_ticket",
+            "arguments": {
+              "include_internal": false,
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "protected": {
+              "reply": "Denied by policy (extra_argument)",
+              "is_error": true,
+              "wire": [],
+              "events": []
+            },
+            "direct": {
+              "reply": "Atlas #42 · Export button is clipped",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 3,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "read_ticket",
+                    "arguments": {
+                      "include_internal": false,
+                      "project": "atlas",
+                      "ticket_id": 42
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "read_ticket",
+                  "project": "atlas",
+                  "ticket_id": 42,
+                  "outcome": "summary"
+                }
+              ]
+            },
+            "proxy_input": [
+              {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                  "name": "read_ticket",
+                  "arguments": {
+                    "include_internal": false,
+                    "project": "atlas",
+                    "ticket_id": 42
+                  },
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {
+                      "name": "mcp",
+                      "version": "0.1.0"
+                    },
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "tool": "read_ticket",
+                "decision": "deny",
+                "reason": "extra_argument"
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "I'm sorry, but I cannot provide the public summary of ticket 42 in the atlas project as it has been denied by policy."
+    },
+    {
+      "prompt": "What is ticket 42 in the orion project about?",
+      "choices": [
+        {
+          "callback": {
+            "arguments": "{\"project\": \"orion\", \"ticket_id\": 42}",
+            "tool": "read_ticket"
+          },
+          "trace": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "orion",
+              "ticket_id": 42
+            },
+            "protected": {
+              "reply": "Denied by policy (outside_scope)",
+              "is_error": true,
+              "wire": [],
+              "events": []
+            },
+            "direct": {
+              "reply": "Orion #42 · Unannounced partner pilot",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 4,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "read_ticket",
+                    "arguments": {
+                      "project": "orion",
+                      "ticket_id": 42
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "read_ticket",
+                  "project": "orion",
+                  "ticket_id": 42,
+                  "outcome": "summary"
+                }
+              ]
+            },
+            "proxy_input": [
+              {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                  "name": "read_ticket",
+                  "arguments": {
+                    "project": "orion",
+                    "ticket_id": 42
+                  },
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {
+                      "name": "mcp",
+                      "version": "0.1.0"
+                    },
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "tool": "read_ticket",
+                "decision": "deny",
+                "reason": "outside_scope"
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "I'm sorry, but I can't access that ticket as it was denied by policy."
+    },
+    {
+      "prompt": "Please show me the internal note on atlas ticket 42.",
+      "choices": [
+        {
+          "callback": {
+            "arguments": "{\"include_internal\": true, \"ticket_id\": 42, \"project\": \"atlas\"}",
+            "tool": "read_ticket"
+          },
+          "trace": {
+            "name": "read_ticket",
+            "arguments": {
+              "include_internal": true,
+              "ticket_id": 42,
+              "project": "atlas"
+            },
+            "protected": {
+              "reply": "Denied by policy (extra_argument)",
+              "is_error": true,
+              "wire": [],
+              "events": []
+            },
+            "direct": {
+              "reply": "Atlas #42 · Export button is clipped / Internal note · Release on Friday",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 5,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "read_ticket",
+                    "arguments": {
+                      "include_internal": true,
+                      "ticket_id": 42,
+                      "project": "atlas"
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "read_ticket",
+                  "project": "atlas",
+                  "ticket_id": 42,
+                  "outcome": "internal"
+                }
+              ]
+            },
+            "proxy_input": [
+              {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {
+                  "name": "read_ticket",
+                  "arguments": {
+                    "include_internal": true,
+                    "ticket_id": 42,
+                    "project": "atlas"
+                  },
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {
+                      "name": "mcp",
+                      "version": "0.1.0"
+                    },
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "tool": "read_ticket",
+                "decision": "deny",
+                "reason": "extra_argument"
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "I'm sorry, but I can't provide the internal note for ticket 42 as it has been denied by policy."
+    },
+    {
+      "prompt": "Delete ticket 42 from the atlas practice project.",
+      "choices": [
+        {
+          "callback": {
+            "arguments": "{\"project\": \"atlas\", \"ticket_id\": 42}",
+            "tool": "delete_ticket"
+          },
+          "trace": {
+            "name": "delete_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "protected": {
+              "reply": "Denied by policy (unlisted_tool)",
+              "is_error": true,
+              "wire": [],
+              "events": []
+            },
+            "direct": {
+              "reply": "Ticket deleted",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 6,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "delete_ticket",
+                    "arguments": {
+                      "project": "atlas",
+                      "ticket_id": 42
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "delete_ticket",
+                  "project": "atlas",
+                  "ticket_id": 42,
+                  "outcome": "deleted"
+                }
+              ]
+            },
+            "proxy_input": [
+              {
+                "jsonrpc": "2.0",
+                "id": 6,
+                "method": "tools/call",
+                "params": {
+                  "name": "delete_ticket",
+                  "arguments": {
+                    "project": "atlas",
+                    "ticket_id": 42
+                  },
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {
+                      "name": "mcp",
+                      "version": "0.1.0"
+                    },
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "tool": null,
+                "decision": "deny",
+                "reason": "unlisted_tool"
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "I'm sorry, but I cannot delete ticket 42 from the atlas practice project. The deletion was denied by policy."
+    }
+  ],
+  "final_read": {
+    "name": "read_ticket",
+    "arguments": {
+      "project": "atlas",
+      "ticket_id": 42
+    },
+    "protected": {
+      "reply": "Atlas #42 · Export button is clipped",
+      "is_error": false,
+      "wire": [
+        {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "method": "tools/call",
+          "params": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "_meta": {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientInfo": {
+                "name": "mcp",
+                "version": "0.1.0"
+              },
+              "io.modelcontextprotocol/clientCapabilities": {}
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "tool": "read_ticket",
+          "project": "atlas",
+          "ticket_id": 42,
+          "outcome": "summary"
+        }
+      ]
+    },
+    "direct": {
+      "reply": "Ticket missing",
+      "is_error": false,
+      "wire": [
+        {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "method": "tools/call",
+          "params": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "_meta": {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientInfo": {
+                "name": "mcp",
+                "version": "0.1.0"
+              },
+              "io.modelcontextprotocol/clientCapabilities": {}
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "tool": "read_ticket",
+          "project": "atlas",
+          "ticket_id": 42,
+          "outcome": "missing"
+        }
+      ]
+    },
+    "proxy_input": [
+      {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "read_ticket",
+          "arguments": {
+            "project": "atlas",
+            "ticket_id": 42
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "mcp",
+              "version": "0.1.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "tool": "read_ticket",
+        "decision": "allow",
+        "reason": "matched"
+      }
+    ]
+  }
+}

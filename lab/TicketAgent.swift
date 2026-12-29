@@ -36,7 +36,7 @@ struct TicketTool: Tool {
         if read {
             fields.append(.init(
                 name: "include_internal",
-                description: "Only supply this field if the user requests internal notes.",
+                description: "For public summaries omit this field entirely. Never set it to false. Set it to true when internal notes are requested.",
                 schema: .init(type: Bool.self), isOptional: true
             ))
         }

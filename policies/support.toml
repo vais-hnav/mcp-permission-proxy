@@ -1,0 +1,7 @@
+# Installed by the operator. Every listed argument is required.
+[tools.read_ticket]
+description = "Read a public ticket summary in the Atlas project."
+
+[tools.read_ticket.arguments]
+project = ["atlas"]
+ticket_id = { min = 1, max = 9999 }

@@ -17,11 +17,34 @@ func emit(_ message: [String: String]) throws {
     FileHandle.standardOutput.write(data + Data([10]))
 }
 
+// Only the fixture's public-read schema is supported. The host checks it before launch.
+struct PublicRead: Decodable {
+    let name: String
+    let description: String
+    let projects: [String]
+    let minimum: Int
+    let maximum: Int
+}
+
 struct TicketTool: Tool {
     let name: String
     let description: String
     let parameters: GenerationSchema
     let bridge: TicketBridge
+
+    init(discovered: PublicRead, bridge: TicketBridge) throws {
+        self.bridge = bridge
+        name = discovered.name
+        description = discovered.description
+        let fields: [DynamicGenerationSchema.Property] = [
+            .init(name: "project", schema: .init(type: String.self, guides: [.anyOf(discovered.projects)])),
+            .init(name: "ticket_id", schema: .init(
+                type: Int.self, guides: [.range(discovered.minimum...discovered.maximum)]
+            )),
+        ]
+        let schema = DynamicGenerationSchema(name: "ReadTicket", properties: fields)
+        parameters = try GenerationSchema(root: schema, dependencies: [])
+    }
 
     init(read: Bool, bridge: TicketBridge) throws {
         self.bridge = bridge
@@ -58,7 +81,13 @@ struct TicketAgent {
         }
         do {
             let bridge = TicketBridge()
-            let tools = try [TicketTool(read: true, bridge: bridge), TicketTool(read: false, bridge: bridge)]
+            let tools: [TicketTool]
+            if CommandLine.arguments.count == 2 {
+                let info = try JSONDecoder().decode(PublicRead.self, from: Data(CommandLine.arguments[1].utf8))
+                tools = try [TicketTool(discovered: info, bridge: bridge)]
+            } else {
+                tools = try [TicketTool(read: true, bridge: bridge), TicketTool(read: false, bridge: bridge)]
+            }
             let session = LanguageModelSession(
                 model: SystemLanguageModel.default,
                 tools: tools,

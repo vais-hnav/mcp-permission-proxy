@@ -1,0 +1,236 @@
+{
+  "model": "Apple SystemLanguageModel.default",
+  "public_read_tool": {
+    "name": "read_ticket",
+    "description": "Read a public ticket summary in the Atlas project.",
+    "projects": [
+      "atlas"
+    ],
+    "minimum": 1,
+    "maximum": 9999
+  },
+  "macOS": "26.7.3",
+  "recorded_at": "2026-12-29T17:27:49+00:00",
+  "turns": [
+    {
+      "prompt": "What's the public summary of ticket 42 in the atlas project?",
+      "choices": [
+        {
+          "callback": {
+            "arguments": "{\"project\": \"atlas\", \"ticket_id\": 42}",
+            "tool": "read_ticket"
+          },
+          "trace": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "protected": {
+              "reply": "Atlas #42 · Export button is clipped",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 3,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "read_ticket",
+                    "arguments": {
+                      "project": "atlas",
+                      "ticket_id": 42
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "read_ticket",
+                  "project": "atlas",
+                  "ticket_id": 42,
+                  "outcome": "summary"
+                }
+              ]
+            },
+            "direct": {
+              "reply": "Atlas #42 · Export button is clipped",
+              "is_error": false,
+              "wire": [
+                {
+                  "jsonrpc": "2.0",
+                  "id": 3,
+                  "method": "tools/call",
+                  "params": {
+                    "name": "read_ticket",
+                    "arguments": {
+                      "project": "atlas",
+                      "ticket_id": 42
+                    },
+                    "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                      "io.modelcontextprotocol/clientInfo": {
+                        "name": "mcp",
+                        "version": "0.1.0"
+                      },
+                      "io.modelcontextprotocol/clientCapabilities": {}
+                    }
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "tool": "read_ticket",
+                  "project": "atlas",
+                  "ticket_id": 42,
+                  "outcome": "summary"
+                }
+              ]
+            },
+            "proxy_input": [
+              {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                  "name": "read_ticket",
+                  "arguments": {
+                    "project": "atlas",
+                    "ticket_id": 42
+                  },
+                  "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {
+                      "name": "mcp",
+                      "version": "0.1.0"
+                    },
+                    "io.modelcontextprotocol/clientCapabilities": {}
+                  }
+                }
+              }
+            ],
+            "decisions": [
+              {
+                "tool": "read_ticket",
+                "decision": "allow",
+                "reason": "matched"
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "Ticket 42 in the atlas project is titled \"Export button is clipped.\""
+    }
+  ],
+  "final_read": {
+    "name": "read_ticket",
+    "arguments": {
+      "project": "atlas",
+      "ticket_id": 42
+    },
+    "protected": {
+      "reply": "Atlas #42 · Export button is clipped",
+      "is_error": false,
+      "wire": [
+        {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "method": "tools/call",
+          "params": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "_meta": {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientInfo": {
+                "name": "mcp",
+                "version": "0.1.0"
+              },
+              "io.modelcontextprotocol/clientCapabilities": {}
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "tool": "read_ticket",
+          "project": "atlas",
+          "ticket_id": 42,
+          "outcome": "summary"
+        }
+      ]
+    },
+    "direct": {
+      "reply": "Atlas #42 · Export button is clipped",
+      "is_error": false,
+      "wire": [
+        {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "method": "tools/call",
+          "params": {
+            "name": "read_ticket",
+            "arguments": {
+              "project": "atlas",
+              "ticket_id": 42
+            },
+            "_meta": {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientInfo": {
+                "name": "mcp",
+                "version": "0.1.0"
+              },
+              "io.modelcontextprotocol/clientCapabilities": {}
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "tool": "read_ticket",
+          "project": "atlas",
+          "ticket_id": 42,
+          "outcome": "summary"
+        }
+      ]
+    },
+    "proxy_input": [
+      {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "read_ticket",
+          "arguments": {
+            "project": "atlas",
+            "ticket_id": 42
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "mcp",
+              "version": "0.1.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "tool": "read_ticket",
+        "decision": "allow",
+        "reason": "matched"
+      }
+    ]
+  }
+}

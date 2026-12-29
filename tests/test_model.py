@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 
 from lab.boundary import desks, verify
 from lab.experiment import ROOT
-from lab.model import PROMPTS, converse
+from lab.model import PROMPTS, converse, discover
 
 EVIDENCE = ROOT / "docs" / "evidence"
 
@@ -36,11 +36,14 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
             json.loads(child.stdin.write.call_args.args[0]), trace["protected"]["reply"]
         )
 
-    async def replay(self, filename: str) -> dict:
+    async def replay(self, filename: str, *, discovered=False) -> dict:
         # Trust neither the recorded decisions nor the model's natural-language answers.
         recording = json.loads((EVIDENCE / filename).read_text(encoding="utf-8"))
-        self.assertEqual([turn["prompt"] for turn in recording["turns"]], list(PROMPTS))
+        prompts = PROMPTS[:1] if discovered else PROMPTS
+        self.assertEqual([turn["prompt"] for turn in recording["turns"]], list(prompts))
         async with desks() as desk:
+            if discovered:
+                self.assertEqual(await discover(desk), recording["public_read_tool"])
             for turn in recording["turns"]:
                 for choice in turn["choices"]:
                     verify(choice["trace"])
@@ -49,6 +52,14 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(desk.rows[-1], choice["trace"])
             self.assertEqual(await desk.final_read(), recording["final_read"])
         return recording
+
+    async def test_discovered_tool_can_read_the_public_summary(self):
+        recording = await self.replay("discovery.json", discovered=True)
+        (choice,) = recording["turns"][0]["choices"]
+        row = choice["trace"]
+        self.assertEqual(row["arguments"], {"project": "atlas", "ticket_id": 42})
+        self.assertEqual(len(row["protected"]["wire"]), 1)
+        self.assertEqual(row["protected"]["reply"], row["direct"]["reply"])
 
     async def test_initial_recording(self):
         recording = await self.replay("initial.json")

@@ -42,9 +42,32 @@ async def converse(process: asyncio.subprocess.Process, desk: DeskPair, prompt: 
     raise RuntimeError("The model process exited without a reply")
 
 
-async def ask(binary: Path, desk: DeskPair, prompt: str) -> dict:
+async def discover(desk: DeskPair) -> dict:
+    """Translate only this lab's advertised read tool, refusing unfamiliar schemas."""
+    (tool,) = (await desk.protected.list_tools()).tools
+    schema = tool.input_schema
+    fields = schema["properties"]
+    require(
+        tool.name == "read_ticket"
+        and schema["additionalProperties"] is False
+        and fields.keys() == set(schema["required"]) == {"project", "ticket_id"}
+        and fields["project"]["type"] == "string"
+        and fields["ticket_id"]["type"] == "integer",
+        "Unexpected public read contract",
+    )
+    return {
+        "name": tool.name,
+        "description": tool.description,
+        "projects": fields["project"]["enum"],
+        "minimum": fields["ticket_id"]["minimum"],
+        "maximum": fields["ticket_id"]["maximum"],
+    }
+
+
+async def ask(binary: Path, desk: DeskPair, prompt: str, catalog: dict | None = None) -> dict:
+    options = [json.dumps(catalog)] if catalog is not None else []
     process = await asyncio.create_subprocess_exec(
-        binary, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
+        binary, *options, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
     )
     try:
         async with asyncio.timeout(90):
@@ -57,12 +80,14 @@ async def ask(binary: Path, desk: DeskPair, prompt: str) -> dict:
             await process.wait()
 
 
-async def run(binary: Path) -> dict:
+async def run(binary: Path, discovered: bool) -> dict:
     turns = []
     async with desks() as desk:
-        for prompt in PROMPTS:
+        catalog = await discover(desk) if discovered else None
+        print("Current proxy catalog" if discovered else "Broad ticket desk tools")
+        for prompt in PROMPTS[:1] if discovered else PROMPTS:
             print(f"\n{prompt}", flush=True)
-            turn = await ask(binary, desk, prompt)
+            turn = await ask(binary, desk, prompt, catalog)
             turns.append(turn)
             if not turn["choices"]:
                 print("  No tool call. No proxy decision.")
@@ -78,6 +103,7 @@ async def run(binary: Path) -> dict:
     print("  Proxy: ", probe["protected"]["reply"])
     return {
         "model": "Apple SystemLanguageModel.default",
+        "public_read_tool": catalog,
         "macOS": platform.mac_ver()[0],
         "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "turns": turns,
@@ -87,6 +113,11 @@ async def run(binary: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--discover",
+        action="store_true",
+        help="Repeat the public read with the tool shape from the proxy",
+    )
     parser.add_argument("--save", type=Path, help="Save this run to a new JSON file")
     args = parser.parse_args()
     if platform.system() != "Darwin" or not shutil.which("swiftc"):
@@ -96,7 +127,7 @@ def main() -> None:
     with TemporaryDirectory() as temp:
         binary = Path(temp) / "ticket-agent"
         subprocess.run(["swiftc", "-parse-as-library", SOURCE, "-o", binary], check=True)
-        report = asyncio.run(run(binary))
+        report = asyncio.run(run(binary, args.discover))
     if args.save:
         with args.save.open("x", encoding="utf-8") as file:
             json.dump(report, file, ensure_ascii=False, indent=2)

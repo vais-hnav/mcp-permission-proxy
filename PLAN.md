@@ -36,3 +36,15 @@ The last read matters. A proxy could pass the delete request along and still ret
 The direct run has to demonstrate all three permission failures. Otherwise the server might already be refusing a request the proxy claims to have stopped.
 
 With the proxy in place, the server should record exactly two tool calls, both public reads of the same ticket. The three denied requests should leave no handler events. Anyone should be able to repeat the check without a model key or a real support account.
+
+## Later extension for real models
+
+The original five requests stay fixed so a reader can always reproduce the deletion. The follow-up question is what happens when the model chooses the arguments itself.
+
+1. Give the model the broad ticket tools. Save each choice once and send it to both desks. Return only the protected reply to the model.
+2. Repeat the same public question with the tool list from the proxy. Keep the ticket, policy and permission checks unchanged.
+3. Let readers bring a model through a supported API. Keep credentials separate from the ticket processes and make every published example replayable without a key.
+
+Count a denial only when the proxy actually received a call. Check the wire messages and handler events, then read the ticket independently. If a model targets the wrong project, the direct desk may have had nothing to delete. Report that outcome separately from a prevented deletion.
+
+The [implementation log](IMPLEMENTATION.md#8-watch-the-request-before-the-handler-runs) records how those checks worked out.

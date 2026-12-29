@@ -6,7 +6,7 @@ A support agent needs to read a ticket. The server it connects to can also show 
 
 This proxy sits between the agent and the server. It checks the tool name and its arguments before a request goes through.
 
-**[Replay the real model run](https://vais-hnav.github.io/mcp-permission-proxy/?model)** · [Scripted demo](https://vais-hnav.github.io/mcp-permission-proxy/) · [Technical walkthrough](HOW_IT_WORKS.md) · [Policy](policies/support.toml)
+**[Replay the Apple run](https://vais-hnav.github.io/mcp-permission-proxy/?model)** · [Scripted demo](https://vais-hnav.github.io/mcp-permission-proxy/) · [Try your model](#let-the-model-choose) · [Technical walkthrough](HOW_IT_WORKS.md) · [Policy](policies/support.toml)
 
 The surprising failure was a perfectly reasonable request for a public summary. Apple's on-device model added `include_internal=false`. The proxy rejected the extra field. A clearer tool description didn't help in the next run. When the model got the [actual tool list from the proxy](https://vais-hnav.github.io/mcp-permission-proxy/?model#call-3), it sent just the two permitted fields and got the summary.
 
@@ -47,14 +47,32 @@ If you downloaded the ZIP, unpack it and open a terminal in the folder containin
 
 ## Let the model choose
 
-On a Mac with macOS 26 or later, the Swift toolchain and [Apple's on-device model available](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models), run these from the project folder. The first command gives the model the broad ticket tools. The second repeats the public request with the proxy's tool list.
+Start with `--discover`. It asks one question about Atlas #42 and shows the model only the tool the proxy offers. Look for `Proxy: Atlas #42 · Export button is clipped`. Remove `--discover` to try all four requests, including the delete, with the full ticket desk tool list. The host checks the ticket again at the end.
+
+**With an API key**, replace the example with a model your account can use. Enter the key at the hidden prompt if you haven't set the provider's environment variable. Hosted requests send fictional prompts, tool definitions and protected replies to the provider and may cost money.
+
+```sh
+uv run --locked python -m lab.model --model openai/gpt-5.4-mini --discover
+```
+
+The [provider guide](HOW_IT_WORKS.md#choose-a-model) covers Anthropic, Gemini, Groq, Mistral, DeepSeek, OpenRouter and custom Chat Completions endpoints. For a chat model without native tool calling, try `--json-mode`. It needs to follow JSON instructions.
+
+**With local Ollama**, start Ollama and use a model name from `ollama list`. Here's the model used for the [Qwen recording](docs/evidence/qwen.json).
+
+```sh
+uv run --locked python -m lab.model --model ollama/qwen3.5:9b-q4_K_M --discover
+```
+
+Qwen made the same extra-field mistake as Apple's model with the broad tools. Then it tried again, left the field out and got the summary. With [the proxy's tool list](docs/evidence/qwen-discovery.json), it got the summary on its first try. [See why its delete attempt needs a closer look.](HOW_IT_WORKS.md#what-qwen-did)
+
+**With Apple Intelligence**, omit `--model`. You'll need macOS 26 or later, the Swift toolchain and [Apple's on-device model available](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models).
 
 ```sh
 uv run --locked python -m lab.model
 uv run --locked python -m lab.model --discover
 ```
 
-On another machine, run `uv run --locked python -m unittest tests.test_model` to send the recorded choices to fresh ticket servers. [Inspect the original messages and see how the comparison works.](HOW_IT_WORKS.md#what-the-model-actually-called)
+Add `--save my-run.local.json` to keep a trace. Use a new filename each time. To replay the recorded Apple and Qwen choices without a model, run `uv run --locked python -m unittest tests.test_model tests.test_model_cli`.
 
 ## Try changing one thing
 

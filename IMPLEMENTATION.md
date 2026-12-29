@@ -69,3 +69,19 @@ In the [first on-device run](https://github.com/vais-hnav/mcp-permission-proxy/c
 For the [third run](https://github.com/vais-hnav/mcp-permission-proxy/commit/0293916288e3080d0f04237469d0c2cdb4bee4c5), the host used the schema from the proxy. The same question produced a two-field request and the public summary came back. [The replay](https://github.com/vais-hnav/mcp-permission-proxy/commit/d3365cd9a786ea3a8441b183cf1a4d395685052b) shows each attempt alongside its server evidence.
 
 All 26 tests passed, including replays of the nine model choices and the independent final reads. [Inspect the recordings.](https://vais-hnav.github.io/mcp-permission-proxy/?model)
+
+## 11. Keep the key with the provider
+
+Adding a custom URL introduced an easy mistake. Someone trying a local model might already have a hosted API key in their shell. [The provider selection code](https://github.com/vais-hnav/mcp-permission-proxy/commit/cdf2b615f8de27b1514679408c70c1734a2e63ca) gives custom endpoints their own variable. The tests cover the hidden prompt, piped keys, redirects, error messages and a response that echoes the key.
+
+## 12. Change the model and leave the desks alone
+
+[The HTTP client](https://github.com/vais-hnav/mcp-permission-proxy/commit/2c05e6061a0af0ddda20ac436f5a00f4c7b9b252) uses the MCP tool list to build a conversation. A model can request two tickets at once. The test pairs each reply with its call ID and checks that the direct desk's private Orion text never appears in the next request. Another test puts a malformed call second and checks that neither call ran.
+
+The Apple route still works without a model flag. The [provider guide](HOW_IT_WORKS.md#choose-a-model) covers native tools, JSON instructions and custom URLs.
+
+## 13. Check the retry and the missed delete
+
+In the [Qwen run](docs/evidence/qwen.json), the model tried a public read twice. It dropped the extra field after the first denial. With [the discovered schema](docs/evidence/qwen-discovery.json) it got the summary on its first attempt. Its delete targeted a project called `atlas practice`, so both desks still had the original Atlas ticket. The scripted run remains the test of a successful direct deletion.
+
+The local HTTP check rejected a missing key with 401. Native calls and the JSON public read worked with a temporary key. Hosted providers were tested with simulated responses. [The replay tests](https://github.com/vais-hnav/mcp-permission-proxy/commit/52d6510bf3dbb81bdccd5c9a7a0dc2e04309004a) compare all six recorded Qwen choices and both final reads with fresh MCP runs. All 41 tests passed, along with lint, formatting and the five scripted calls.

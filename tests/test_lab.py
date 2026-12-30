@@ -15,7 +15,12 @@ class LabTests(unittest.IsolatedAsyncioTestCase):
             check_reply(deletion, True, late_denial, [{"outcome": "deleted"}])
 
     async def test_published_evidence_matches_live_stdio_run(self):
-        actual = recording(await run_lab())
+        report = await run_lab()
+        self.assertEqual(report["requests"][3]["name"], "delete_ticket")
+        self.assertEqual(report["requests"][3]["arguments"], {"project": "atlas", "ticket_id": 42})
+        self.assertEqual(report["direct"]["calls"][3]["events"][0]["outcome"], "deleted")
+        self.assertEqual(report["proxy"]["calls"][3]["events"], [])
+        actual = recording(report)
         self.assertEqual(
             actual,
             RECORDING.read_text(encoding="utf-8"),

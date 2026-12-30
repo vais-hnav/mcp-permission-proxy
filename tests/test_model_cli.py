@@ -122,6 +122,7 @@ class ModelCliTests(unittest.TestCase):
             saved = target.read_text(encoding="utf-8")
         self.assertNotIn(key, output.getvalue() + saved)
         self.assertNotIn(base, saved)
+        self.assertEqual("Missed delete target" in output.getvalue(), filename == "qwen.json")
         actual = json.loads(saved)
         actual.pop("recorded_at")
         expected.pop("recorded_at")
@@ -144,6 +145,22 @@ class ModelCliTests(unittest.TestCase):
         self.assertEqual([tool["name"] for tool in report["tools"]], ["read_ticket"])
         self.assertEqual(len(report["turns"]), 1)
         self.assertFalse(report["turns"][0]["choices"][0]["trace"]["protected"]["is_error"])
+
+    def test_gemini_file_key_only_goes_to_google(self):
+        os.environ.pop("GEMINI_API_KEY", None)
+        self.env.write_text(
+            "MCP_LAB_MODEL=gemini/test\nGEMINI_API_KEY=gemini-test-token\n", encoding="utf-8"
+        )
+        api, mode = self.configured()
+        self.assertFalse(mode)
+        self.assertEqual(api.target.model, "test")
+        self.assertEqual(
+            api.target.url,
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        )
+        self.assertEqual(api.key, "gemini-test-token")
+        self.assertEqual(self.configured("--model", "ollama/local")[0].key, "")
+        self.assertEqual(self.configured("--base-url", "http://localhost:9000/v1")[0].key, "")
 
     def test_failed_requests_do_not_save_a_partial_report(self):
         with (

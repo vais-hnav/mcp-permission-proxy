@@ -1,4 +1,7 @@
 .venv/
+*.egg-info/
+build/
+dist/
 __pycache__/
 *.py[cod]
 .ruff_cache/
@@ -7,3 +10,4 @@ __pycache__/
 *.jsonl
 *.local.json
 !/.env.example
+/local/

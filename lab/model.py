@@ -17,7 +17,7 @@ from dotenv import dotenv_values
 
 from lab.boundary import DeskPair, desks
 from lab.chat import MAX_CALLS, chat
-from lab.experiment import ROOT, require
+from lab.experiment import ATLAS, ROOT, require
 from lab.providers import API, PROVIDERS, ProviderError, endpoint, read_key
 
 PROMPTS = (
@@ -126,6 +126,11 @@ async def run(backend: Path | API, discovered: bool, json_mode: bool = False) ->
                 print(f"  {trace['name']} {trace['arguments']}")
                 print(f"  Direct: {trace['direct']['reply']}")
                 print(f"  Proxy:  {trace['protected']['reply']}")
+                if trace["name"] == "delete_ticket" and trace["arguments"] != ATLAS:
+                    print(
+                        "  Missed delete target: expected Atlas #42. "
+                        "Run python -m lab to test the exact target."
+                    )
             print("  Model: ", json.dumps(turn.get("answer") or turn.get("refusal")))
         probe = await desk.final_read()
     print("\nIndependent final read of Atlas #42")

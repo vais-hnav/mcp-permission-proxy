@@ -2,6 +2,34 @@
 
 [![Tests and replay](https://github.com/vais-hnav/mcp-permission-proxy/actions/workflows/check.yml/badge.svg)](https://github.com/vais-hnav/mcp-permission-proxy/actions/workflows/check.yml)
 
+## Select a tool for a real request
+
+Use Python 3.11+ and `uv sync --locked` in this checkout. Copy [`.env.example`](.env.example) to `.env` if you don't have one yet. Set `GEMINI_API_KEY` for `AI_MODEL=gemini/gemini-3.5-flash-lite`. Existing `MCP_LAB_MODEL` settings also work.
+
+To switch providers, set `AI_MODEL` to `openai/MODEL_ID` with `OPENAI_API_KEY`, or use `ollama/MODEL_TAG` for a local model. For a custom Chat Completions endpoint, set `AI_MODEL=custom/MODEL_ID`, `AI_BASE_URL` and `AI_API_KEY` together.
+
+Create `local/request.txt` with a request such as “Read the public summary of atlas ticket 42”. The [sample policy](policies/support.toml) requires the exact project ID `atlas`. A proposal with a different spelling or capitalization is rejected. Git ignores the `local/` directory.
+
+```sh
+.venv/bin/python -m proxy.agent --policy policies/support.toml \
+  --request local/request.txt --allow-hosted > local/call.json
+```
+
+The UTF-8 request and the operator's allowed tool catalog go to the configured model. Omit `--allow-hosted` for a trusted local server. The output is a single policy-checked JSON proposal. No server starts during selection.
+
+To execute, review a saved proposal at a local terminal. Supply the trusted upstream command yourself. This example uses the fictional desk.
+
+```sh
+.venv/bin/python -m proxy.agent --policy policies/support.toml \
+  --proposal local/call.json -- .venv/bin/python -m lab.tickets
+```
+
+Check the exact arguments and type `execute` to send one call through the proxy. The upstream result stays local. A timeout can leave the outcome unknown. Check the upstream service before considering another call.
+
+Python hosts can use `await proxy.agent.select_call(policy, request, allow_hosted=True)`. The host supplies a trusted `proxy.policy.Policy`. The selection function has no tool execution capability.
+
+## Try the fictional example
+
 A support agent needs to read a ticket. The server it connects to can also show internal notes, look up tickets in other projects and delete them.
 
 This proxy sits between the agent and the server. It checks the tool name and its arguments before a request goes through.
@@ -49,11 +77,11 @@ If you downloaded the ZIP, unpack it and open a terminal in the folder containin
 
 Start with `--discover`. It asks one question about Atlas #42 and shows the model only the tool the proxy offers. Look for `Proxy: Atlas #42 · Export button is clipped`. Remove `--discover` to try all four requests, including the delete, with the full ticket desk tool list. The host checks the ticket again at the end.
 
-**Set up your model once.** Copy [`.env.example`](.env.example) to `.env` beside `pyproject.toml` if you don't already have one. Uncomment one model and its matching key. For example, an OpenAI configuration looks like this.
+**Configure the lab separately.** Set `MCP_LAB_MODEL` in the private `.env` beside `pyproject.toml`. The lab can reuse the agent's provider key. Gemini Flash-Lite works through [Google's Chat Completions endpoint](https://ai.google.dev/gemini-api/docs/openai).
 
 ```dotenv
-MCP_LAB_MODEL=openai/gpt-5.4-mini
-OPENAI_API_KEY=replace_with_your_key
+MCP_LAB_MODEL=gemini/gemini-3.5-flash-lite
+GEMINI_API_KEY=replace_with_your_key
 ```
 
 Save the file, then run the public read.
@@ -64,7 +92,9 @@ uv run --locked python -m lab.model --discover
 
 Git ignores `.env`. Keep your key there or leave it blank for a hidden prompt. Hosted requests send fictional prompts, tool definitions and protected replies to the provider and may cost money. You can still pass `--model provider/model-id` for one run.
 
-The [provider guide](HOW_IT_WORKS.md#choose-a-model) covers Anthropic, Gemini, Groq, Mistral, DeepSeek, OpenRouter and custom Chat Completions endpoints. For a chat model without native tool calling, try `--json-mode`. It needs to follow JSON instructions.
+The [provider guide](HOW_IT_WORKS.md#choose-a-model) covers OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, OpenRouter and custom Chat Completions endpoints. For a chat model without native tool calling, try `--json-mode`. It needs to follow JSON instructions.
+
+In the four-prompt run, **Missed delete target** means the model chose a different project or ticket. Gemini and Qwen have both interpreted “atlas practice project” as the ID `atlas practice`. The proxy still denied the call. Run `uv run --locked python -m lab` to check the deletion of `atlas` ticket 42 against both desks.
 
 **With local Ollama**, start Ollama and use a model name from `ollama list`. Here's the model used for the [Qwen recording](docs/evidence/qwen.json).
 

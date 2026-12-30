@@ -1,0 +1,3 @@
+include .env.example HOW_IT_WORKS.md
+include policies/*.toml
+include lab/*.py lab/*.swift tests/*.py docs/run.js docs/evidence/*.json
